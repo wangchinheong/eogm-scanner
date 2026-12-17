@@ -41,6 +41,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .m .s{font-size:13px;color:var(--mut)}
 .m.done{background:#f3faf5}
 .small{font-size:12px;color:var(--mut)}
+.goctr{background:#fff4e0;color:var(--warn);border:2px solid var(--warn);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;text-align:center;white-space:nowrap}
 .done{text-align:center;padding:6px 0 2px}
 .tick{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;font-size:48px;line-height:84px;margin:4px auto 10px}
 .tick.warn{background:var(--warn)}
@@ -238,6 +239,9 @@ function gotCode(text) {
 }
 
 /* ---------- Lookup and check-in ---------- */
+function isPermanent(t) { return String(t || '').trim().toLowerCase() === 'permanent'; }
+var GO_CTR = '<b>Go to Registration Counter</b> · 请前往登记处';
+
 function lookup(q, fromScan) {
   if (busy) return; busy = true;
   status('Looking up <b>' + esc(q) + '</b>… 正在查找');
@@ -251,14 +255,16 @@ function lookup(q, fromScan) {
     var open = r.items.filter(function (m) { return !m.checkedIn; });
     if (r.items.length === 1) {
       var m = r.items[0];
-      status(m.checkedIn ? 'Already checked in at ' + esc(m.checkedIn) + '. 已签到。' : 'Check the name against the NRIC, then tap <b>Check in</b>. 请核对姓名后签到。', m.checkedIn ? 'warn' : 'info');
+      if (m.checkedIn) status('Already checked in at ' + esc(m.checkedIn) + '. 已签到。', 'warn');
+      else if (!isPermanent(m.type)) status(esc(m.en) + ' is ' + (m.type ? 'an <b>' + esc(m.type) + '</b> member' : 'not a Permanent member') + '. ' + GO_CTR + '。', 'warn');
+      else status('Check the name against the NRIC, then tap <b>Check in</b>. 请核对姓名后签到。', 'info');
     } else {
       status(r.total + ' members found' + (fromScan ? ' with NRIC ending <b>' + esc(q) + '</b>' : '') + '. Tap the name that matches the NRIC. 请选择与身份证相符的姓名。');
     }
     $('results').innerHTML = r.items.map(function (m) {
       return '<div class="m' + (m.checkedIn ? ' done' : '') + '"><div><div class="n">' + esc(m.en) + (m.zh ? ' ' + esc(m.zh) : '') + '</div><div class="s">' + esc(m.no) + (m.type ? ' · ' + esc(m.type) : '') +
         (m.checkedIn ? ' · checked in ' + esc(m.checkedIn) : '') + '</div></div>' +
-        (m.checkedIn ? '<span class="s">✓</span>' : '<button class="ok" data-no="' + esc(m.no) + '" data-en="' + esc(m.en) + '">Check in</button>') + '</div>';
+        (m.checkedIn ? '<span class="s">✓</span>' : !isPermanent(m.type) ? '<span class="goctr">Go to Registration Counter<br>请前往登记处</span>' : '<button class="ok" data-no="' + esc(m.no) + '" data-en="' + esc(m.en) + '">Check in</button>') + '</div>';
     }).join('');
     if (open.length === 1 && r.items.length === 1) { var b = $('results').querySelector('button'); if (b) b.focus(); }
   }).catch(function (e) { busy = false; status(esc(e.message), 'warn'); });
@@ -268,6 +274,7 @@ function checkIn(no, en, btn) {
   btn.disabled = true; btn.textContent = '…';
   api({ action: 'checkin', no: no, counter: COUNTER }).then(function (r) {
     $('results').innerHTML = '';
+    if (r.counter) { status(esc(r.en) + (r.no ? ' (' + esc(r.no) + ')' : '') + ': ' + GO_CTR + '。', 'warn'); return; }
     showDone(r);
     refresh().catch(function () {});
   }).catch(function (e) { btn.disabled = false; btn.textContent = 'Check in'; status(esc(e.message), 'warn'); });
