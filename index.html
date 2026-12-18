@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:#1d1d1d;font-family:-apple-system,"Sego
 header{background:var(--red);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{font-size:17px;margin:0}
 header small{opacity:.85;font-size:12px}
+.ver{display:inline-block;margin-top:3px;background:#d4a72c;color:#3b2a00;border-radius:6px;padding:1px 7px;font-weight:700;opacity:1!important}
 .count{font-size:13px;text-align:right;line-height:1.25}
 .count b{font-size:20px}
 main{max-width:560px;margin:0 auto;padding:12px}
@@ -60,12 +61,12 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 </head>
 <body>
 <header>
-  <div><h1>EOGM Camera Check-in</h1><small>扫描身份证签到 · Staff only 仅限工作人员</small></div>
+  <div><h1>EOGM Camera Check-in</h1><small>扫描身份证签到 · Staff only 仅限工作人员</small><br><small class="ver">Version 18 Dec 2026 · 版本 2026年12月18日</small></div>
   <div class="count hidden" id="count"><b id="present">0</b> present 已签到<br><span id="quorum"></span></div>
 </header>
 <main>
   <div class="card" id="login">
-    <div class="small">Counter staff: enter the staff PIN to start. 请输入工作人员PIN。</div>
+    <div class="small">Counter staff: enter the staff PIN to start. 请输入工作人员PIN。<br>Check the header shows <b>Version 18 Dec 2026</b>. If it shows an older date or none, refresh this page. 如版本日期较旧，请刷新页面。</div>
     <label for="counter">Counter 登记处 (optional, e.g. Counter 1)</label>
     <input id="counter" maxlength="30" autocomplete="off">
     <label for="pin">Staff PIN</label>
