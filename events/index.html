@@ -75,8 +75,8 @@ a{color:var(--red)}
 </head>
 <body>
 <header>
-  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事与义工 Committee & volunteers</small><small class="ver">Version 31 Dec 2026</small></div>
-  <div class="count hidden" id="count"><b id="present">0</b> <span id="expected"></span><br>checked in 已签到</div>
+  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事与义工 Committee & volunteers</small><small class="ver">Version 31 Dec 2026 (4)</small></div>
+  <div class="count hidden" id="count"><b id="present">0</b> <span id="expected"></span><br>checked in 已签到<br><span id="visitors"></span></div>
 </header>
 <main>
   <section class="card" id="v-login">
@@ -103,19 +103,21 @@ a{color:var(--red)}
       </div>
       <div id="status" class="status info" role="status"></div>
       <div id="results"></div>
-      <label for="q">No barcode? Type name or NRIC last 4 输入姓名或身份证末4位</label>
+      <label for="q">No barcode? Type name, HHK membership no. or NRIC last 4 输入姓名、会员编号或身份证末4位</label>
       <div class="row" style="margin-top:0"><input id="q" autocomplete="off"><button class="ghost fit" id="findBtn">Search</button></div>
-      <div class="row"><button class="ghost" id="walkBtn">+ New volunteer, not in list 新义工</button></div>
+      <div class="row"><button class="ghost" id="walkBtn">+ Not found? Add by name 查无此人，按姓名登记</button></div>
     </div>
     <form class="card hidden" id="walkform">
-      <h2>New volunteer 新义工</h2>
-      <div class="small">Adds the person to the volunteer list and checks them in. 加入义工名单并签到。</div>
+      <h2>Add by name 按姓名登记</h2>
+      <label for="w-kind">This person is 身份</label><select id="w-kind" required><option value="">Choose 请选择</option><option value="THK">THK member 天后宫会员</option><option value="HHK">HHK member, not found 海南会馆会员（查无）</option><option value="Guest">Guest 来宾</option><option value="Volunteer">New volunteer 新义工</option></select>
+      <div class="small" id="w-note" style="margin-top:6px"></div>
       <label for="w-en">Name (English)</label><input id="w-en" autocomplete="off">
       <label for="w-zh">Name (Chinese) 中文姓名</label><input id="w-zh" autocomplete="off">
-      <label for="w-l4">NRIC last 4 身份证末4位 (e.g. 567D, optional)</label><input id="w-l4" maxlength="4" autocomplete="off">
-      <label for="w-duty">Duty 职务 (optional)</label><input id="w-duty" maxlength="60" autocomplete="off">
+      <div id="w-mem"><label for="w-no">Membership no. 会员编号 (optional)</label><input id="w-no" maxlength="12" autocomplete="off"></div>
+      <div id="w-vol"><label for="w-l4">NRIC last 4 身份证末4位 (e.g. 567D, optional)</label><input id="w-l4" maxlength="4" autocomplete="off">
+      <label for="w-duty">Duty 职务 (optional)</label><input id="w-duty" maxlength="60" autocomplete="off"></div>
       <div class="err" id="w-err" role="alert"></div>
-      <div class="row"><button type="button" class="ghost" id="w-cancel">Back</button><button class="ok" id="w-save">Add and check in</button></div>
+      <div class="row"><button type="button" class="ghost" id="w-cancel">Back</button><button class="ok" id="w-save">Check in 签到</button></div>
     </form>
     <div class="card hidden" id="donecard">
       <div class="done" role="status">
@@ -155,6 +157,7 @@ var TOKEN = '', ROLE = '', COUNTER = '', EV = null, TODAY = '', VIEW = 'login', 
 var stream = null, detector = null, scanning = false, busy = false, viaScan = false;
 var ORG = { HHK: 'HHK 海南会馆', THK: 'THK 天后宫', Both: 'HHK & THK' };
 var ROLEN = { Committee: 'Committee 理事', Volunteer: 'Volunteer 义工' };
+var RN = { Committee: 'Committee 理事', Volunteer: 'Volunteer 义工', Member: 'Member 会员', Guest: 'Guest 来宾' };
 var WHO = { All: 'Committee and volunteers 理事与义工', Committee: 'Committee only 仅理事', Volunteer: 'Volunteers only 仅义工', Assigned: 'Only the people I pick 仅指定人员' };
 
 function $(id) { return document.getElementById(id); }
@@ -227,7 +230,7 @@ function loadPick() {
 $('picklist').onclick = function (e) {
   var b = e.target.closest('button[data-id]'); if (!b) return;
   EV = $('picklist')._items.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
-  $('l-date').value = TODAY; $('present').textContent = '…'; $('expected').textContent = ''; head(); show('scan');
+  $('l-date').value = TODAY; $('present').textContent = '…'; $('expected').textContent = ''; $('visitors').textContent = ''; head(); show('scan');
 };
 
 function refresh(notes) {
@@ -235,7 +238,7 @@ function refresh(notes) {
   var id = EV.id;
   return api('summary', { event: id }).then(function (s) {
     if (!EV || EV.id !== id) return;
-    TODAY = s.date; $('present').textContent = s.present; $('expected').textContent = s.expected ? '/ ' + s.expected : '';
+    TODAY = s.date; $('present').textContent = s.present; $('expected').textContent = s.expected ? '/ ' + s.expected : ''; $('visitors').textContent = s.visitors ? 'Members, guests 会员来宾: ' + s.visitors : '';
     if (!notes) return;
     if (!s.event.open) status('Check-in is <b>closed</b>. Ask the admin to open it. 签到尚未开放。', 'warn');
     else if (!s.event.today) status('Today is not an event day (' + esc(dates(s.event)) + '). A check-in now is recorded under today\'s date. 今天不是活动日期。', 'warn');
@@ -324,7 +327,7 @@ function lookup(q, scan) {
   $('results').innerHTML = ''; status('Looking up <b>' + esc(q) + '</b>… 正在查找');
   api('search', { event: EV.id, q: q }).then(function (r) {
     busy = false;
-    if (!r.items.length) { status('<b>' + esc(q) + '</b> not found. Search by name, or add as a new volunteer. 查无此人，请搜索姓名或加入新义工。', 'warn'); return; }
+    if (!r.items.length) { status('<b>' + esc(q) + '</b> not found. Search by name, or tap <b>Add by name</b>. 查无此人，请搜索姓名或按姓名登记。', 'warn'); return; }
     if (r.items.length === 1) {
       var p = r.items[0];
       if (p.at) status('Already checked in at ' + esc(p.at) + '. 已签到。', 'warn');
@@ -335,7 +338,7 @@ function lookup(q, scan) {
   }).catch(function (e) { busy = false; status(esc(e.message), 'warn'); });
 }
 function personHtml(p, list) {
-  return '<div class="m' + (p.at ? ' in' : '') + '"><div><div class="n">' + nm(p) + '</div><div class="s">' + esc(ROLEN[p.role] || p.role) + ' · ' + esc(p.org === 'Both' ? 'HHK & THK' : p.org) + (p.duty ? ' · ' + esc(p.duty) : '') + (p.onList ? '' : ' <span class="tag x">Extra 名单外</span>') + '</div></div><div class="act">' +
+  return '<div class="m' + (p.at ? ' in' : '') + '"><div><div class="n">' + nm(p) + '</div><div class="s">' + esc(RN[p.role] || p.role) + (p.org ? ' · ' + esc(p.org === 'Both' ? 'HHK & THK' : p.org) : '') + (p.duty ? ' · ' + esc(p.duty) : '') + (p.onList ? '' : ' <span class="tag x">Extra 名单外</span>') + '</div></div><div class="act">' +
     (p.at ? '<span class="s">✓ ' + esc(p.at) + '</span>' + (list ? '<button class="ghost sm" data-cancel="' + esc(p.rec) + '">Cancel</button>' : '')
       : '<button class="ok sm" data-in="' + esc(p.id) + '">Check in</button>') + '</div></div>';
 }
@@ -352,8 +355,8 @@ function showDone(r) {
   $('dtick').className = 'tick' + (ok ? '' : ' warn'); $('dtick').textContent = ok ? '✓' : '!';
   $('dh').textContent = ok ? 'Check-in successful' : 'Already checked in'; $('dsub').textContent = ok ? '签到成功，谢谢！' : '此人已签到';
   $('dn').textContent = ((r.en || '') + '  ' + (r.zh || '')).trim();
-  $('dt').textContent = (ROLEN[r.role] || r.role) + ' · Time 时间: ' + (ok ? r.time : r.already);
-  $('dd').textContent = 'Duty 职务: ' + (r.duty || ''); $('dd').classList.toggle('hidden', !r.duty);
+  $('dt').textContent = (RN[r.role] || r.role) + ' · Time 时间: ' + (ok ? r.time : r.already);
+  $('dd').textContent = (r.role === 'Member' ? 'Membership no. 会员编号: ' : 'Duty 职务: ') + (r.duty || ''); $('dd').classList.toggle('hidden', !r.duty);
   $('scancard').classList.add('hidden'); $('walkform').classList.add('hidden'); $('donecard').classList.remove('hidden');
   window.scrollTo(0, 0); refresh().catch(function () {});
 }
@@ -364,11 +367,17 @@ $('findBtn').onclick = function () {
   stopScan(); $('q').value = ''; lookup(v, false);
 };
 $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('findBtn').onclick(); });
-$('walkBtn').onclick = function () { stopScan(); $('walkform').reset(); $('w-err').textContent = ''; $('scancard').classList.add('hidden'); $('walkform').classList.remove('hidden'); $('w-en').focus(); };
+$('walkBtn').onclick = function () { stopScan(); $('walkform').reset(); $('w-err').textContent = ''; kind(); $('scancard').classList.add('hidden'); $('walkform').classList.remove('hidden'); };
+function kind() {
+  var k = $('w-kind').value;
+  $('w-mem').classList.toggle('hidden', k !== 'THK' && k !== 'HHK'); $('w-vol').classList.toggle('hidden', k !== 'Volunteer');
+  $('w-note').textContent = k === 'Volunteer' ? 'Adds the person to the volunteer list for future events. 加入义工名单。' : k ? 'Records attendance only. 只记录出席。' : '';
+}
+$('w-kind').onchange = kind;
 $('w-cancel').onclick = resetScan;
 $('walkform').onsubmit = function (e) {
   e.preventDefault(); $('w-save').disabled = true; $('w-err').textContent = '';
-  api('walkin', { event: EV.id, en: $('w-en').value, zh: $('w-zh').value, last4: $('w-l4').value, duty: $('w-duty').value, counter: COUNTER })
+  api('walkin', { event: EV.id, kind: $('w-kind').value, no: $('w-no').value, en: $('w-en').value, zh: $('w-zh').value, last4: $('w-l4').value, duty: $('w-duty').value, counter: COUNTER })
     .then(function (r) { $('w-save').disabled = false; showDone(r); }).catch(function (x) { $('w-save').disabled = false; $('w-err').textContent = x.message; });
 };
 
@@ -381,8 +390,8 @@ function loadList() {
 function drawList() {
   if (!LIST) return;
   var f = $('l-show').value, isToday = LIST.date === LIST.today, inn = LIST.items.filter(function (p) { return p.at; });
-  var c = inn.filter(function (p) { return p.role === 'Committee'; }).length;
-  $('l-sum').innerHTML = '<b>' + inn.length + '</b> checked in: ' + c + ' committee 理事, ' + (inn.length - c) + ' volunteers 义工. <b>' + (LIST.items.length - inn.length) + '</b> not yet 未签到.';
+  var n = function (r) { return inn.filter(function (p) { return p.role === r; }).length; };
+  $('l-sum').innerHTML = '<b>' + inn.length + '</b> checked in: ' + n('Committee') + ' committee 理事, ' + n('Volunteer') + ' volunteers 义工, ' + n('Member') + ' members 会员, ' + n('Guest') + ' guests 来宾. <b>' + (LIST.items.length - inn.length) + '</b> not yet 未签到.';
   $('l-items').innerHTML = LIST.items.filter(function (p) { return !f || (f === 'in') === !!p.at; }).map(function (p) {
     var h = personHtml(p, true); return isToday || p.at ? h : h.replace(/<button class="ok.*?<\/button>/, '<span class="s">Absent 缺席</span>');
   }).join('') || '<div class="status info">Nobody to show. 没有记录。</div>';
@@ -487,7 +496,7 @@ var REP = null;
 function drawReport() {
   var y = (TODAY || new Date().toISOString()).slice(0, 4);
   body('<form class="card" data-f="report"><h2>Attendance count 出席统计</h2><div class="row"><div><label for="r-from">From 由</label><input type="date" id="r-from" value="' + y + '-01-01"></div><div><label for="r-to">To 至</label><input type="date" id="r-to" value="' + y + '-12-31"></div></div>' +
-    '<label for="r-org">Events by 主办</label><select id="r-org"><option value="">HHK and THK 全部</option><option value="HHK">' + ORG.HHK + '</option><option value="THK">' + ORG.THK + '</option></select><div class="err" id="s-err" role="alert"></div><button class="primary">Show 显示</button><div id="r-out"></div></form>');
+    '<label for="r-org">Events by 主办</label><select id="r-org"><option value="">HHK and THK 全部</option><option value="HHK">' + ORG.HHK + '</option><option value="THK">' + ORG.THK + '</option></select><label for="r-role">Show 显示</label><select id="r-role"><option value="cv">Committee and volunteers 理事与义工</option><option value="mg">Members and guests 会员与来宾</option><option value="">Everyone 全部</option></select><div class="err" id="s-err" role="alert"></div><button class="primary" style="margin-top:6px">Show 显示</button><div id="r-out"></div></form>');
 }
 
 $('setbody').addEventListener('input', function (e) {
@@ -531,8 +540,8 @@ $('setbody').addEventListener('submit', function (e) {
     }).catch(fail);
   }
   if (k === 'report') api('report', { from: $('r-from').value, to: $('r-to').value, org: $('r-org').value }).then(function (r) {
-    REP = r; btn.disabled = false;
-    $('r-out').innerHTML = r.items.length ? '<div class="small" style="margin:12px 0 4px">' + r.events + ' event(s), ' + r.items.length + ' people</div><div class="tblwrap"><table><tr><th>Name 姓名</th><th>Role</th><th class="r">Events 次数</th><th class="r">Days 天数</th></tr>' + r.items.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(ROLEN[p.role] || p.role) + '</td><td class="r">' + p.events + '</td><td class="r">' + p.days + '</td></tr>'; }).join('') + '</table></div><button type="button" class="ghost" style="width:100%;margin-top:10px" data-a="repcsv">Download for Excel</button>' : '<div class="status info">No attendance in this period. 此期间没有记录。</div>';
+    var rr = $('r-role').value; r.items = r.items.filter(function (p) { var cv = p.role === 'Committee' || p.role === 'Volunteer'; return !rr || (rr === 'cv') === cv; }); REP = r; btn.disabled = false;
+    $('r-out').innerHTML = r.items.length ? '<div class="small" style="margin:12px 0 4px">' + r.events + ' event(s), ' + r.items.length + ' people</div><div class="tblwrap"><table><tr><th>Name 姓名</th><th>Role</th><th class="r">Events 次数</th><th class="r">Days 天数</th></tr>' + r.items.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(RN[p.role] || p.role) + '</td><td class="r">' + p.events + '</td><td class="r">' + p.days + '</td></tr>'; }).join('') + '</table></div><button type="button" class="ghost" style="width:100%;margin-top:10px" data-a="repcsv">Download for Excel</button>' : '<div class="status info">No attendance in this period. 此期间没有记录。</div>';
   }).catch(fail);
 });
 function cut4(v) { v = String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return NRIC_RE.test(v) ? v.slice(-4) : v; }
