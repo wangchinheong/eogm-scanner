@@ -75,7 +75,7 @@ a{color:var(--red)}
 </head>
 <body>
 <header>
-  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事与义工 Committee & volunteers</small><small class="ver">Version 31 Dec 2026 (4)</small></div>
+  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事、秘书处与义工 Committee, secretariat & volunteers</small><small class="ver">Version 31 Dec 2026 (5)</small></div>
   <div class="count hidden" id="count"><b id="present">0</b> <span id="expected"></span><br>checked in 已签到<br><span id="visitors"></span></div>
 </header>
 <main>
@@ -156,9 +156,9 @@ var NRIC_RE = /[STFGM]\d{7}[A-Z]/i;
 var TOKEN = '', ROLE = '', COUNTER = '', EV = null, TODAY = '', VIEW = 'login', SETTAB = 'events';
 var stream = null, detector = null, scanning = false, busy = false, viaScan = false;
 var ORG = { HHK: 'HHK 海南会馆', THK: 'THK 天后宫', Both: 'HHK & THK' };
-var ROLEN = { Committee: 'Committee 理事', Volunteer: 'Volunteer 义工' };
-var RN = { Committee: 'Committee 理事', Volunteer: 'Volunteer 义工', Member: 'Member 会员', Guest: 'Guest 来宾' };
-var WHO = { All: 'Committee and volunteers 理事与义工', Committee: 'Committee only 仅理事', Volunteer: 'Volunteers only 仅义工', Assigned: 'Only the people I pick 仅指定人员' };
+var ROLEN = { Committee: 'Committee 理事', Secretariat: 'Secretariat 秘书处', Volunteer: 'Volunteer 义工' };
+var RN = { Committee: 'Committee 理事', Secretariat: 'Secretariat 秘书处', Volunteer: 'Volunteer 义工', Member: 'Member 会员', Guest: 'Guest 来宾' };
+var WHO = { All: 'Committee, secretariat and volunteers 全体', Committee: 'Committee only 仅理事', Secretariat: 'Secretariat only 仅秘书处', Volunteer: 'Volunteers only 仅义工', Assigned: 'Only the people I pick 仅指定人员' };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -212,7 +212,7 @@ $('logout').onclick = function (e) { e.preventDefault(); logout(); };
 
 function head() {
   $('title').textContent = EV ? (EV.en || EV.zh) : 'HHK & THK Event Check-in';
-  $('sub').textContent = EV ? (EV.en && EV.zh ? EV.zh + ' · ' : '') + ORG[EV.org] : '活动签到 · 理事与义工 Committee & volunteers';
+  $('sub').textContent = EV ? (EV.en && EV.zh ? EV.zh + ' · ' : '') + ORG[EV.org] : '活动签到 · 理事、秘书处与义工 Committee, secretariat & volunteers';
   $('count').classList.toggle('hidden', !EV);
 }
 
@@ -391,7 +391,7 @@ function drawList() {
   if (!LIST) return;
   var f = $('l-show').value, isToday = LIST.date === LIST.today, inn = LIST.items.filter(function (p) { return p.at; });
   var n = function (r) { return inn.filter(function (p) { return p.role === r; }).length; };
-  $('l-sum').innerHTML = '<b>' + inn.length + '</b> checked in: ' + n('Committee') + ' committee 理事, ' + n('Volunteer') + ' volunteers 义工, ' + n('Member') + ' members 会员, ' + n('Guest') + ' guests 来宾. <b>' + (LIST.items.length - inn.length) + '</b> not yet 未签到.';
+  $('l-sum').innerHTML = '<b>' + inn.length + '</b> checked in: ' + n('Committee') + ' committee 理事, ' + n('Secretariat') + ' secretariat 秘书处, ' + n('Volunteer') + ' volunteers 义工, ' + n('Member') + ' members 会员, ' + n('Guest') + ' guests 来宾. <b>' + (LIST.items.length - inn.length) + '</b> not yet 未签到.';
   $('l-items').innerHTML = LIST.items.filter(function (p) { return !f || (f === 'in') === !!p.at; }).map(function (p) {
     var h = personHtml(p, true); return isToday || p.at ? h : h.replace(/<button class="ok.*?<\/button>/, '<span class="s">Absent 缺席</span>');
   }).join('') || '<div class="status info">Nobody to show. 没有记录。</div>';
@@ -496,7 +496,7 @@ var REP = null;
 function drawReport() {
   var y = (TODAY || new Date().toISOString()).slice(0, 4);
   body('<form class="card" data-f="report"><h2>Attendance count 出席统计</h2><div class="row"><div><label for="r-from">From 由</label><input type="date" id="r-from" value="' + y + '-01-01"></div><div><label for="r-to">To 至</label><input type="date" id="r-to" value="' + y + '-12-31"></div></div>' +
-    '<label for="r-org">Events by 主办</label><select id="r-org"><option value="">HHK and THK 全部</option><option value="HHK">' + ORG.HHK + '</option><option value="THK">' + ORG.THK + '</option></select><label for="r-role">Show 显示</label><select id="r-role"><option value="cv">Committee and volunteers 理事与义工</option><option value="mg">Members and guests 会员与来宾</option><option value="">Everyone 全部</option></select><div class="err" id="s-err" role="alert"></div><button class="primary" style="margin-top:6px">Show 显示</button><div id="r-out"></div></form>');
+    '<label for="r-org">Events by 主办</label><select id="r-org"><option value="">HHK and THK 全部</option><option value="HHK">' + ORG.HHK + '</option><option value="THK">' + ORG.THK + '</option></select><label for="r-role">Show 显示</label><select id="r-role"><option value="cv">Committee, secretariat, volunteers 全体</option><option value="mg">Members and guests 会员与来宾</option><option value="">Everyone 全部</option></select><div class="err" id="s-err" role="alert"></div><button class="primary" style="margin-top:6px">Show 显示</button><div id="r-out"></div></form>');
 }
 
 $('setbody').addEventListener('input', function (e) {
@@ -540,7 +540,7 @@ $('setbody').addEventListener('submit', function (e) {
     }).catch(fail);
   }
   if (k === 'report') api('report', { from: $('r-from').value, to: $('r-to').value, org: $('r-org').value }).then(function (r) {
-    var rr = $('r-role').value; r.items = r.items.filter(function (p) { var cv = p.role === 'Committee' || p.role === 'Volunteer'; return !rr || (rr === 'cv') === cv; }); REP = r; btn.disabled = false;
+    var rr = $('r-role').value; r.items = r.items.filter(function (p) { var cv = !!ROLEN[p.role]; return !rr || (rr === 'cv') === cv; }); REP = r; btn.disabled = false;
     $('r-out').innerHTML = r.items.length ? '<div class="small" style="margin:12px 0 4px">' + r.events + ' event(s), ' + r.items.length + ' people</div><div class="tblwrap"><table><tr><th>Name 姓名</th><th>Role</th><th class="r">Events 次数</th><th class="r">Days 天数</th></tr>' + r.items.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(RN[p.role] || p.role) + '</td><td class="r">' + p.events + '</td><td class="r">' + p.days + '</td></tr>'; }).join('') + '</table></div><button type="button" class="ghost" style="width:100%;margin-top:10px" data-a="repcsv">Download for Excel</button>' : '<div class="status info">No attendance in this period. 此期间没有记录。</div>';
   }).catch(fail);
 });
