@@ -14,6 +14,7 @@ header{background:var(--red);color:#fff;padding:10px 14px;display:flex;align-ite
 header h1{font-size:17px;margin:0;overflow-wrap:anywhere}
 header small{font-size:12px;display:block}
 .ver{display:inline-block!important;margin-top:3px;background:var(--gold);color:#3b2a00;border-radius:6px;padding:1px 7px;font-weight:700}
+header .who{font-size:14px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
 .count{font-size:13px;text-align:right;line-height:1.25;white-space:nowrap}
 .count b{font-size:22px}
 main{max-width:600px;margin:0 auto;padding:12px}
@@ -75,14 +76,14 @@ a{color:var(--red)}
 </head>
 <body>
 <header>
-  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事、秘书处与义工 Committee, secretariat & volunteers</small><small class="ver">Version 31 Dec 2026 (5)</small></div>
+  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事、秘书处与义工 Committee, secretariat & volunteers</small><small id="who" class="who hidden"></small><small class="ver">Version 31 Dec 2026 (6)</small></div>
   <div class="count hidden" id="count"><b id="present">0</b> <span id="expected"></span><br>checked in 已签到<br><span id="visitors"></span></div>
 </header>
 <main>
   <section class="card" id="v-login">
     <h2>Log in 登录</h2>
     <div class="small">Helpers use the Staff PIN. To change settings, use the Admin PIN.<br>工作人员请用Staff PIN；更改设置请用Admin PIN。</div>
-    <label for="counter">Counter or your name 登记处或姓名 (optional)</label>
+    <label for="counter">Your name or counter 姓名或登记处</label>
     <input id="counter" maxlength="30" autocomplete="off">
     <label for="pin">PIN</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off">
@@ -194,12 +195,14 @@ function show(v) {
 $('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-v')); };
 
 function login() {
+  // The name is shown on top and saved with each check-in, so it must not be a PIN.
+  if (/^[\d\s-]{4,}$/.test($('counter').value.trim())) { $('lmsg').textContent = 'Type your name in the first box, not a PIN. 第一栏请输入姓名，不要输入PIN。'; return; }
   $('go').disabled = true; $('lmsg').textContent = 'Checking… 正在验证';
   TOKEN = '';
   api('login', { pin: $('pin').value.trim() }).then(function (r) {
     TOKEN = r.token; ROLE = r.role; COUNTER = $('counter').value.trim();
     store('evTok', TOKEN); store('evRole', ROLE); store('evCounter', COUNTER);
-    $('pin').value = ''; $('lmsg').textContent = ''; $('go').disabled = false; show('pick');
+    $('pin').value = ''; $('lmsg').textContent = ''; $('go').disabled = false; head(); show('pick');
   }).catch(function (e) { $('go').disabled = false; $('lmsg').textContent = e.message; });
 }
 function logout(msg) {
@@ -211,6 +214,8 @@ $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') login
 $('logout').onclick = function (e) { e.preventDefault(); logout(); };
 
 function head() {
+  $('who').textContent = '👤 ' + (COUNTER ? COUNTER + ' · ' : '') + (ROLE === 'admin' ? 'Admin' : 'Staff');
+  $('who').classList.toggle('hidden', !TOKEN);
   $('title').textContent = EV ? (EV.en || EV.zh) : 'HHK & THK Event Check-in';
   $('sub').textContent = EV ? (EV.en && EV.zh ? EV.zh + ' · ' : '') + ORG[EV.org] : '活动签到 · 理事、秘书处与义工 Committee, secretariat & volunteers';
   $('count').classList.toggle('hidden', !EV);
@@ -549,6 +554,7 @@ function cut4(v) { v = String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(
 /* ---------- Start ---------- */
 $('counter').value = store('evCounter'); COUNTER = $('counter').value;
 TOKEN = store('evTok'); ROLE = store('evRole');
+head();
 if (TOKEN) show('pick');
 </script>
 </body>
