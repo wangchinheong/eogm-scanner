@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#8b1a1a">
+<title>HHK & THK Event Check-in 活动签到</title>
+<style>
+:root{--red:#8b1a1a;--gold:#d4a72c;--bg:#f7f3f1;--line:#e3d4ce;--ok:#1f7a3a;--warn:#8f5600;--mut:#5f5a58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1d1d1d;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:16px;line-height:1.4;padding-bottom:84px}
+header{background:var(--red);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:17px;margin:0;overflow-wrap:anywhere}
+header small{font-size:12px;display:block}
+.ver{display:inline-block!important;margin-top:3px;background:var(--gold);color:#3b2a00;border-radius:6px;padding:1px 7px;font-weight:700}
+.count{font-size:13px;text-align:right;line-height:1.25;white-space:nowrap}
+.count b{font-size:22px}
+main{max-width:600px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+label{display:block;font-size:14px;color:#444;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cdb8b0;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:inherit}
+textarea{min-height:150px}
+input[type=checkbox]{width:24px;height:24px;margin:0;flex:none}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:#1d1d1d}
+button:disabled{opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.primary{background:var(--red);color:#fff;width:100%}
+.ok{background:var(--ok);color:#fff}
+.ghost{background:#fff;border:1px solid #cdb8b0;font-weight:600}
+.sm{padding:9px 12px;font-size:14px}
+.err{color:#b00020;font-size:14px;min-height:1.2em;margin-top:8px}
+.hidden{display:none!important}
+#camwrap{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.guide{position:absolute;left:8%;right:8%;top:38%;height:24%;border:3px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.guide::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff3b30;opacity:.8}
+.hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1;min-width:0}
+.row>.fit{flex:0 0 auto}
+.status{font-size:15px;padding:10px 12px;border-radius:10px;margin-top:10px}
+.status.good{background:#e6f4ea;color:var(--ok);font-weight:700}
+.status.warn{background:#fff4e0;color:var(--warn);font-weight:700}
+.status.info{background:#eef2f7;color:#334}
+.m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff}
+.m>div:first-child{min-width:0;overflow-wrap:anywhere}
+.m .n{font-weight:700}
+.m .s,.small{font-size:13px;color:var(--mut)}
+.m.in{background:#f3faf5}
+.m .act{display:flex;gap:6px;flex:none;align-items:center}
+button.m{width:100%;text-align:left;font-weight:400}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;background:#f1e8e4;color:#5b1111}
+.tag.open{background:#e6f4ea;color:var(--ok)}
+.tag.x{background:#fff4e0;color:var(--warn)}
+.done{text-align:center;padding:6px 0 2px}
+.tick{width:84px;height:84px;border-radius:50%;background:var(--ok);color:#fff;font-size:48px;line-height:84px;margin:4px auto 10px}
+.tick.warn{background:var(--warn)}
+.done h2{margin:0;font-size:24px}
+.done .who{font-size:21px;font-weight:700;margin-top:12px}
+.done .duty{display:inline-block;margin-top:8px;background:#fdf6e0;border:1px solid var(--gold);border-radius:8px;padding:6px 12px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border-radius:0;padding:9px 2px;font-size:13px;color:var(--mut);line-height:1.3;border-top:3px solid transparent}
+nav button.on{color:var(--red);border-top-color:var(--red)}
+.chk{display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:inherit;flex:1;min-width:0}
+.as{border-top:1px solid var(--line);padding:10px 0}
+.as input[type=text]{margin-top:8px}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.r{text-align:right}
+a{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">HHK & THK Event Check-in</h1><small id="sub">活动签到 · 理事与义工 Committee & volunteers</small><small class="ver">Version 31 Dec 2026</small></div>
+  <div class="count hidden" id="count"><b id="present">0</b> <span id="expected"></span><br>checked in 已签到</div>
+</header>
+<main>
+  <section class="card" id="v-login">
+    <h2>Log in 登录</h2>
+    <div class="small">Helpers use the Staff PIN. To change settings, use the Admin PIN.<br>工作人员请用Staff PIN；更改设置请用Admin PIN。</div>
+    <label for="counter">Counter or your name 登记处或姓名 (optional)</label>
+    <input id="counter" maxlength="30" autocomplete="off">
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button class="primary" id="go" style="margin-top:14px">Start 开始</button>
+    <div class="err" id="lmsg" role="alert"></div>
+  </section>
+
+  <section id="v-pick" class="hidden">
+    <div class="card"><h2>Choose the event 选择活动</h2><div id="picklist"></div></div>
+  </section>
+
+  <section id="v-scan" class="hidden">
+    <div class="card" id="scancard">
+      <div id="camwrap" class="hidden"><video id="video" playsinline muted></video><div class="guide"></div><div class="hint">Hold the NRIC barcode inside the box<br>将身份证条码对准框内</div></div>
+      <div class="row">
+        <button class="primary" id="scanBtn">📷 Scan NRIC 扫描身份证</button>
+        <button class="ghost fit hidden" id="stopBtn">Stop</button>
+      </div>
+      <div id="status" class="status info" role="status"></div>
+      <div id="results"></div>
+      <label for="q">No barcode? Type name or NRIC last 4 输入姓名或身份证末4位</label>
+      <div class="row" style="margin-top:0"><input id="q" autocomplete="off"><button class="ghost fit" id="findBtn">Search</button></div>
+      <div class="row"><button class="ghost" id="walkBtn">+ New volunteer, not in list 新义工</button></div>
+    </div>
+    <form class="card hidden" id="walkform">
+      <h2>New volunteer 新义工</h2>
+      <div class="small">Adds the person to the volunteer list and checks them in. 加入义工名单并签到。</div>
+      <label for="w-en">Name (English)</label><input id="w-en" autocomplete="off">
+      <label for="w-zh">Name (Chinese) 中文姓名</label><input id="w-zh" autocomplete="off">
+      <label for="w-l4">NRIC last 4 身份证末4位 (e.g. 567D, optional)</label><input id="w-l4" maxlength="4" autocomplete="off">
+      <label for="w-duty">Duty 职务 (optional)</label><input id="w-duty" maxlength="60" autocomplete="off">
+      <div class="err" id="w-err" role="alert"></div>
+      <div class="row"><button type="button" class="ghost" id="w-cancel">Back</button><button class="ok" id="w-save">Add and check in</button></div>
+    </form>
+    <div class="card hidden" id="donecard">
+      <div class="done" role="status">
+        <div class="tick" id="dtick">✓</div>
+        <h2 id="dh"></h2><div id="dsub"></div>
+        <div class="who" id="dn"></div><div class="small" id="dt"></div><div class="duty" id="dd"></div>
+      </div>
+      <button class="primary" id="nextBtn" style="margin-top:16px">📷 Scan next person 扫描下一位</button>
+      <button class="ghost" id="backBtn" style="width:100%;margin-top:8px">Back 返回</button>
+    </div>
+    <div class="small" style="text-align:center">Check the name against the NRIC before checking in. 签到前请核对姓名。<br>Only the last 4 NRIC characters are used. 只使用身份证末4位。</div>
+  </section>
+
+  <section id="v-list" class="hidden">
+    <div class="card">
+      <h2>Attendance 出席名单</h2>
+      <div class="row" style="margin-top:0"><input type="date" id="l-date" aria-label="Date"><select id="l-show" aria-label="Show"><option value="">Everyone 全部</option><option value="in">Checked in 已签到</option><option value="out">Not yet 未签到</option></select></div>
+      <div class="row"><button class="ghost sm" id="l-ref">Refresh 刷新</button><button class="ghost sm" id="l-csv">Download for Excel</button></div>
+      <div class="small" id="l-sum" style="margin-top:10px"></div>
+      <div id="l-items"></div>
+    </div>
+  </section>
+
+  <section id="v-set" class="hidden">
+    <div class="row" style="margin:0 0 12px" id="settabs"><button class="ghost sm" data-t="events">Events 活动</button><button class="ghost sm" data-t="people">People 人员</button><button class="ghost sm" data-t="report">Report 统计</button></div>
+    <div id="setbody"></div>
+  </section>
+  <div class="small hidden" id="foot" style="text-align:center;margin-top:12px"><a href="#" id="logout">Log out 登出</a></div>
+</main>
+<nav class="hidden" id="nav"><button data-v="pick">Event<br>活动</button><button data-v="scan">Check in<br>签到</button><button data-v="list">List<br>名单</button><button data-v="set" id="navset">Settings<br>设置</button></nav>
+
+<script src="config.js"></script>
+<script>
+var ZXING = 'zxing.min.js'; // @zxing/library 0.21.3 (Apache-2.0)
+var NRIC_RE = /[STFGM]\d{7}[A-Z]/i;
+var TOKEN = '', ROLE = '', COUNTER = '', EV = null, TODAY = '', VIEW = 'login', SETTAB = 'events';
+var stream = null, detector = null, scanning = false, busy = false, viaScan = false;
+var ORG = { HHK: 'HHK 海南会馆', THK: 'THK 天后宫', Both: 'HHK & THK' };
+var ROLEN = { Committee: 'Committee 理事', Volunteer: 'Volunteer 义工' };
+var WHO = { All: 'Committee and volunteers 理事与义工', Committee: 'Committee only 仅理事', Volunteer: 'Volunteers only 仅义工', Assigned: 'Only the people I pick 仅指定人员' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function status(html, cls) { var e = $('status'); e.className = 'status ' + (cls || 'info'); e.innerHTML = html; }
+function nm(p) { return esc(((p.en || '') + ' ' + (p.zh || '')).trim()); }
+function opts(map, v) { return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(map[k]) + '</option>'; }).join(''); }
+function dates(e) { return e.start + (e.end && e.end !== e.start ? ' to ' + e.end : '') + (e.time ? ' · ' + e.time : ''); }
+function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k) || ''; sessionStorage.setItem(k, v); } catch (x) { return ''; } }
+
+function api(action, body) {
+  body = body || {}; body.action = action; body.token = TOKEN;
+  if (!API) return Promise.reject(new Error('This page is not connected yet. Add the web app address in config.js.'));
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); }, function () { throw new Error('No connection. Check the internet and try again. 网络问题，请重试。'); })
+    .then(function (j) { if (!j.ok) { if (j.login && TOKEN) logout(j.error); throw new Error(j.error || 'Error'); } return j; });
+}
+
+/* ---------- Views ---------- */
+function show(v) {
+  if (v !== 'scan') stopScan();
+  if ((v === 'scan' || v === 'list') && !EV) v = 'pick';
+  VIEW = v;
+  ['login', 'pick', 'scan', 'list', 'set'].forEach(function (x) { $('v-' + x).classList.toggle('hidden', x !== v); });
+  $('nav').classList.toggle('hidden', v === 'login'); $('foot').classList.toggle('hidden', v === 'login');
+  $('navset').classList.toggle('hidden', ROLE !== 'admin');
+  Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+  window.scrollTo(0, 0);
+  if (v === 'pick') loadPick();
+  if (v === 'scan') { resetScan(); refresh(true).catch(function (e) { status(esc(e.message), 'warn'); }); }
+  if (v === 'list') { $('l-date').value = $('l-date').value || TODAY; loadList(); }
+  if (v === 'set') setTab(SETTAB);
+}
+$('nav').onclick = function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-v')); };
+
+function login() {
+  $('go').disabled = true; $('lmsg').textContent = 'Checking… 正在验证';
+  TOKEN = '';
+  api('login', { pin: $('pin').value.trim() }).then(function (r) {
+    TOKEN = r.token; ROLE = r.role; COUNTER = $('counter').value.trim();
+    store('evTok', TOKEN); store('evRole', ROLE); store('evCounter', COUNTER);
+    $('pin').value = ''; $('lmsg').textContent = ''; $('go').disabled = false; show('pick');
+  }).catch(function (e) { $('go').disabled = false; $('lmsg').textContent = e.message; });
+}
+function logout(msg) {
+  TOKEN = ''; ROLE = ''; EV = null; store('evTok', ''); store('evRole', ''); head();
+  show('login'); $('lmsg').textContent = msg || '';
+}
+$('go').onclick = login;
+$('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+$('logout').onclick = function (e) { e.preventDefault(); logout(); };
+
+function head() {
+  $('title').textContent = EV ? (EV.en || EV.zh) : 'HHK & THK Event Check-in';
+  $('sub').textContent = EV ? (EV.en && EV.zh ? EV.zh + ' · ' : '') + ORG[EV.org] : '活动签到 · 理事与义工 Committee & volunteers';
+  $('count').classList.toggle('hidden', !EV);
+}
+
+function loadPick() {
+  $('picklist').innerHTML = '<div class="small">Loading… 载入中</div>';
+  api('events').then(function (r) {
+    TODAY = r.today;
+    var open = r.items.filter(function (e) { return e.open; });
+    $('picklist').innerHTML = open.length ? open.map(function (e) {
+      return '<button class="m" data-id="' + esc(e.id) + '"><div><div class="n">' + nm(e) + '</div><div class="s">' + esc(ORG[e.org] + ' · ' + dates(e)) + (e.venue ? '<br>' + esc(e.venue) : '') + '</div></div>' + (e.today ? '<span class="tag open">Today 今天</span>' : '') + '</button>';
+    }).join('') : '<div class="status info">No event is open for check-in. ' + (ROLE === 'admin' ? 'Go to <b>Settings</b> to add an event and open it.' : 'Ask the admin to open it.') + ' 目前没有开放签到的活动。</div>';
+    $('picklist')._items = open;
+  }).catch(function (e) { $('picklist').innerHTML = '<div class="status warn">' + esc(e.message) + '</div>'; });
+}
+$('picklist').onclick = function (e) {
+  var b = e.target.closest('button[data-id]'); if (!b) return;
+  EV = $('picklist')._items.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+  $('l-date').value = TODAY; $('present').textContent = '…'; $('expected').textContent = ''; head(); show('scan');
+};
+
+function refresh(notes) {
+  if (!EV) return Promise.resolve();
+  var id = EV.id;
+  return api('summary', { event: id }).then(function (s) {
+    if (!EV || EV.id !== id) return;
+    TODAY = s.date; $('present').textContent = s.present; $('expected').textContent = s.expected ? '/ ' + s.expected : '';
+    if (!notes) return;
+    if (!s.event.open) status('Check-in is <b>closed</b>. Ask the admin to open it. 签到尚未开放。', 'warn');
+    else if (!s.event.today) status('Today is not an event day (' + esc(dates(s.event)) + '). A check-in now is recorded under today\'s date. 今天不是活动日期。', 'warn');
+  });
+}
+setInterval(function () { if (EV && TOKEN && VIEW !== 'set' && !document.hidden) refresh().catch(function () {}); }, 20000);
+
+/* ---------- Camera (from the EOGM scanner) ---------- */
+function loadScript(src) {
+  if (window.ZXing) return Promise.resolve();
+  return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { bad(new Error('Could not load the scanner. Check the internet connection.')); }; document.head.appendChild(s); });
+}
+function resetScan() {
+  $('donecard').classList.add('hidden'); $('walkform').classList.add('hidden'); $('scancard').classList.remove('hidden');
+  $('results').innerHTML = ''; $('q').value = '';
+  status('Tap <b>Scan NRIC</b> and point the camera at the barcode on the back of the NRIC, or at the Singpass Digital IC barcode. 扫描身份证背面或Singpass电子身份证条码。');
+}
+function startScan() {
+  if (scanning) return;
+  resetScan();
+  status('Starting camera… 正在打开相机');
+  var native = 'BarcodeDetector' in window;
+  var ready = native
+    ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('code_39') < 0) throw 0; detector = new BarcodeDetector({ formats: ['code_39'] }); }).catch(function () { detector = null; return loadScript(ZXING); })
+    : loadScript(ZXING);
+  ready.then(function () {
+    if (!navigator.mediaDevices) throw new Error('Camera not available here. Search by name instead. 无法使用相机，请用姓名搜索。');
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  }).then(function (s) {
+    stream = s;
+    if (VIEW !== 'scan') { stopScan(); throw 0; }
+    var v = $('video'); v.srcObject = s; return v.play();
+  }).then(function () {
+    scanning = true;
+    $('camwrap').classList.remove('hidden'); $('stopBtn').classList.remove('hidden'); $('scanBtn').classList.add('hidden');
+    status('Point the camera at the barcode. 请对准条码。');
+    if (detector) nativeLoop(); else zxLoop();
+  }).catch(function (e) {
+    stopScan(); if (e === 0) return;
+    status(e && e.name === 'NotAllowedError' ? 'Camera permission was refused. Allow the camera for this page in the browser settings, or search by name. 请允许使用相机，或用姓名搜索。' : esc((e && e.message) || 'Camera not available on this device.'), 'warn');
+  });
+}
+function nativeLoop() {
+  if (!scanning) return;
+  detector.detect($('video')).then(function (codes) {
+    for (var i = 0; i < codes.length; i++) if (gotCode(codes[i].rawValue)) return;
+    setTimeout(nativeLoop, 120);
+  }).catch(function () { setTimeout(nativeLoop, 300); });
+}
+function zxLoop() {
+  var Z = window.ZXing, hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.CODE_39]); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  var rd = new Z.MultiFormatReader(); rd.setHints(hints);
+  var v = $('video'), c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+  (function tick() {
+    if (!scanning) return;
+    if (v.videoWidth) {
+      var w = v.videoWidth, h = v.videoHeight, bh = Math.round(h * 0.3);
+      c.width = w; c.height = bh; ctx.drawImage(v, 0, Math.round((h - bh) / 2), w, bh, 0, 0, w, bh);
+      try { var res = rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))); if (res && gotCode(res.getText())) return; } catch (e) { /* nothing in this frame */ }
+    }
+    setTimeout(tick, 150);
+  })();
+}
+function stopScan() {
+  scanning = false;
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  $('video').srcObject = null;
+  $('camwrap').classList.add('hidden'); $('stopBtn').classList.add('hidden'); $('scanBtn').classList.remove('hidden');
+}
+/** Keep only the last 4 characters; the full number is dropped here and never sent. */
+function gotCode(text) {
+  var m = String(text || '').replace(/[^A-Za-z0-9]/g, '').match(NRIC_RE);
+  if (!m) return false;
+  var l4 = m[0].slice(-4).toUpperCase();
+  stopScan(); if (navigator.vibrate) navigator.vibrate(80);
+  lookup(l4, true); return true;
+}
+$('scanBtn').onclick = startScan;
+$('stopBtn').onclick = function () { stopScan(); status('Camera stopped. 相机已关闭。'); };
+document.addEventListener('visibilitychange', function () { if (document.hidden && scanning) { stopScan(); status('Camera stopped while the app was in the background.'); } });
+
+/* ---------- Look up and check in ---------- */
+function lookup(q, scan) {
+  if (busy) return; busy = true; viaScan = !!scan;
+  $('results').innerHTML = ''; status('Looking up <b>' + esc(q) + '</b>… 正在查找');
+  api('search', { event: EV.id, q: q }).then(function (r) {
+    busy = false;
+    if (!r.items.length) { status('<b>' + esc(q) + '</b> not found. Search by name, or add as a new volunteer. 查无此人，请搜索姓名或加入新义工。', 'warn'); return; }
+    if (r.items.length === 1) {
+      var p = r.items[0];
+      if (p.at) status('Already checked in at ' + esc(p.at) + '. 已签到。', 'warn');
+      else if (!p.onList) status('Not on the list for this event. You can still check the person in. 不在此活动名单上，仍可签到。', 'warn');
+      else status('Check the name, then tap <b>Check in</b>. 请核对姓名后签到。');
+    } else status(r.total + ' people found' + (r.total > r.items.length ? ', first ' + r.items.length + ' shown' : '') + '. Tap the right name. 请选择正确的姓名。');
+    $('results').innerHTML = r.items.map(function (p) { return personHtml(p, false); }).join('');
+  }).catch(function (e) { busy = false; status(esc(e.message), 'warn'); });
+}
+function personHtml(p, list) {
+  return '<div class="m' + (p.at ? ' in' : '') + '"><div><div class="n">' + nm(p) + '</div><div class="s">' + esc(ROLEN[p.role] || p.role) + ' · ' + esc(p.org === 'Both' ? 'HHK & THK' : p.org) + (p.duty ? ' · ' + esc(p.duty) : '') + (p.onList ? '' : ' <span class="tag x">Extra 名单外</span>') + '</div></div><div class="act">' +
+    (p.at ? '<span class="s">✓ ' + esc(p.at) + '</span>' + (list ? '<button class="ghost sm" data-cancel="' + esc(p.rec) + '">Cancel</button>' : '')
+      : '<button class="ok sm" data-in="' + esc(p.id) + '">Check in</button>') + '</div></div>';
+}
+function checkIn(id, btn, method) {
+  btn.disabled = true; btn.textContent = '…';
+  return api('checkin', { event: EV.id, person: id, counter: COUNTER, method: method }).catch(function (e) { btn.disabled = false; btn.textContent = 'Check in'; throw e; });
+}
+$('results').onclick = function (e) {
+  var b = e.target.closest('button[data-in]'); if (!b) return;
+  checkIn(b.getAttribute('data-in'), b, viaScan ? 'Scan' : 'Search').then(showDone).catch(function (x) { status(esc(x.message), 'warn'); });
+};
+function showDone(r) {
+  var ok = !!r.done;
+  $('dtick').className = 'tick' + (ok ? '' : ' warn'); $('dtick').textContent = ok ? '✓' : '!';
+  $('dh').textContent = ok ? 'Check-in successful' : 'Already checked in'; $('dsub').textContent = ok ? '签到成功，谢谢！' : '此人已签到';
+  $('dn').textContent = ((r.en || '') + '  ' + (r.zh || '')).trim();
+  $('dt').textContent = (ROLEN[r.role] || r.role) + ' · Time 时间: ' + (ok ? r.time : r.already);
+  $('dd').textContent = 'Duty 职务: ' + (r.duty || ''); $('dd').classList.toggle('hidden', !r.duty);
+  $('scancard').classList.add('hidden'); $('walkform').classList.add('hidden'); $('donecard').classList.remove('hidden');
+  window.scrollTo(0, 0); refresh().catch(function () {});
+}
+$('nextBtn').onclick = startScan; $('backBtn').onclick = resetScan;
+$('findBtn').onclick = function () {
+  var v = $('q').value.trim(); if (!v) return;
+  var m = v.replace(/[^A-Za-z0-9]/g, '').match(NRIC_RE); if (m) v = m[0].slice(-4).toUpperCase();
+  stopScan(); $('q').value = ''; lookup(v, false);
+};
+$('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('findBtn').onclick(); });
+$('walkBtn').onclick = function () { stopScan(); $('walkform').reset(); $('w-err').textContent = ''; $('scancard').classList.add('hidden'); $('walkform').classList.remove('hidden'); $('w-en').focus(); };
+$('w-cancel').onclick = resetScan;
+$('walkform').onsubmit = function (e) {
+  e.preventDefault(); $('w-save').disabled = true; $('w-err').textContent = '';
+  api('walkin', { event: EV.id, en: $('w-en').value, zh: $('w-zh').value, last4: $('w-l4').value, duty: $('w-duty').value, counter: COUNTER })
+    .then(function (r) { $('w-save').disabled = false; showDone(r); }).catch(function (x) { $('w-save').disabled = false; $('w-err').textContent = x.message; });
+};
+
+/* ---------- Attendance list ---------- */
+var LIST = null;
+function loadList() {
+  var d = $('l-date').value || TODAY;
+  api('roster', { event: EV.id, date: d }).then(function (r) { LIST = r; TODAY = r.today; drawList(); }).catch(function (e) { $('l-sum').textContent = e.message; });
+}
+function drawList() {
+  if (!LIST) return;
+  var f = $('l-show').value, isToday = LIST.date === LIST.today, inn = LIST.items.filter(function (p) { return p.at; });
+  var c = inn.filter(function (p) { return p.role === 'Committee'; }).length;
+  $('l-sum').innerHTML = '<b>' + inn.length + '</b> checked in: ' + c + ' committee 理事, ' + (inn.length - c) + ' volunteers 义工. <b>' + (LIST.items.length - inn.length) + '</b> not yet 未签到.';
+  $('l-items').innerHTML = LIST.items.filter(function (p) { return !f || (f === 'in') === !!p.at; }).map(function (p) {
+    var h = personHtml(p, true); return isToday || p.at ? h : h.replace(/<button class="ok.*?<\/button>/, '<span class="s">Absent 缺席</span>');
+  }).join('') || '<div class="status info">Nobody to show. 没有记录。</div>';
+}
+$('l-show').onchange = drawList; $('l-date').onchange = loadList; $('l-ref').onclick = loadList;
+$('l-items').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-in')) checkIn(b.getAttribute('data-in'), b, 'List').then(function () { loadList(); refresh(); }).catch(function (x) { $('l-sum').textContent = x.message; });
+  else if (sure(b, 'Tap again')) api('cancel', { rec: b.getAttribute('data-cancel') }).then(function () { loadList(); refresh(); }).catch(function (x) { $('l-sum').textContent = x.message; });
+};
+/** First tap asks, second tap within 4 seconds confirms. */
+function sure(b, text) {
+  if (b._sure) return true;
+  var t = b.textContent; b._sure = true; b.textContent = text; setTimeout(function () { b._sure = false; if (b.isConnected) b.textContent = t; }, 4000); return false;
+}
+function csv(name, rows) {
+  var t = '\ufeff' + rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = name.replace(/[^\w\u4e00-\u9fff -]+/g, ' ').trim() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+$('l-csv').onclick = function () {
+  if (!LIST) return;
+  csv((EV.en || EV.zh) + ' ' + LIST.date, [['Name (English)', 'Name (Chinese)', 'Role', 'Association', 'Duty', 'Status', 'Time', 'On list']].concat(LIST.items.map(function (p) { return [p.en, p.zh, p.role, p.org, p.duty, p.at ? 'Present' : LIST.date < LIST.today ? 'Absent' : 'Not yet', p.at, p.onList ? 'Yes' : 'Extra']; })));
+};
+
+/* ---------- Settings ---------- */
+var EVENTS = [], PEOPLE = [];
+function body(h) { $('setbody').innerHTML = h; window.scrollTo(0, 0); }
+function fail(e) { var x = $('s-err'); if (x) x.textContent = e.message; else body('<div class="card status warn">' + esc(e.message) + '</div>'); Array.prototype.forEach.call(document.querySelectorAll('#setbody button'), function (b) { b.disabled = false; }); }
+function setTab(t) {
+  SETTAB = t;
+  Array.prototype.forEach.call($('settabs').children, function (b) { var on = b.getAttribute('data-t') === t; b.style.background = on ? 'var(--red)' : ''; b.style.color = on ? '#fff' : ''; });
+  body('<div class="card small">Loading… 载入中</div>');
+  if (t === 'events') api('events').then(function (r) { EVENTS = r.items; TODAY = r.today; drawEvents(); }).catch(fail);
+  if (t === 'people') loadPeople().then(function () { drawPeople(); }).catch(fail);
+  if (t === 'report') drawReport();
+}
+$('settabs').onclick = function (e) { var b = e.target.closest('button'); if (b) setTab(b.getAttribute('data-t')); };
+function loadPeople() { return api('people').then(function (r) { PEOPLE = r.items; }); }
+
+function drawEvents() {
+  body('<div class="card"><button class="primary" data-a="evnew">+ Add event 新增活动</button>' + (EVENTS.length ? EVENTS.map(function (e) {
+    return '<div class="m" style="display:block"><div class="n">' + nm(e) + ' <span class="tag' + (e.open ? ' open' : '') + '">' + (e.open ? 'Open 开放' : 'Closed 关闭') + '</span></div><div class="s">' + esc(ORG[e.org] + ' · ' + dates(e)) + (e.venue ? ' · ' + esc(e.venue) : '') + '<br>' + esc(WHO[e.who] || e.who) + '</div>' +
+      '<div class="row"><button class="sm ' + (e.open ? 'ghost' : 'ok') + '" data-a="evopen" data-id="' + esc(e.id) + '">' + (e.open ? 'Close check-in' : 'Open check-in') + '</button><button class="ghost sm" data-a="evpeople" data-id="' + esc(e.id) + '">People and duties</button><button class="ghost sm" data-a="evedit" data-id="' + esc(e.id) + '">Edit</button></div></div>';
+  }).join('') : '<div class="status info">No events yet. 还没有活动。</div>') + '<div class="err" id="s-err" role="alert"></div></div>');
+}
+function eventForm(e) {
+  e = e || { org: 'HHK', who: 'All', start: TODAY };
+  body('<form class="card" data-f="event" data-id="' + esc(e.id || '') + '"><h2>' + (e.id ? 'Edit event 编辑活动' : 'Add event 新增活动') + '</h2>' +
+    '<label for="e-org">Organised by 主办</label><select id="e-org">' + opts(ORG, e.org) + '</select>' +
+    '<label for="e-en">Event name (English)</label><input id="e-en" value="' + esc(e.en) + '"><label for="e-zh">Event name (Chinese) 活动名称</label><input id="e-zh" value="' + esc(e.zh) + '">' +
+    '<div class="row"><div><label for="e-start">Start date 开始</label><input type="date" id="e-start" value="' + esc(e.start) + '"></div><div><label for="e-end">End date 结束</label><input type="date" id="e-end" value="' + esc(e.end || '') + '"></div></div>' +
+    '<div class="small">For an event over several days, people check in once each day. 多日活动每天签到一次。</div>' +
+    '<label for="e-time">Reporting time 报到时间</label><input type="time" id="e-time" value="' + esc(e.time) + '"><label for="e-venue">Venue 地点</label><input id="e-venue" value="' + esc(e.venue) + '">' +
+    '<label for="e-who">Who is expected 应到人员</label><select id="e-who">' + opts(WHO, e.who) + '</select>' +
+    '<div class="err" id="s-err" role="alert"></div><div class="row"><button type="button" class="ghost" data-a="back">Back</button><button class="ok">Save 保存</button></div>' +
+    (e.id ? '<button type="button" class="ghost" style="width:100%;margin-top:10px;color:#b00020" data-a="evhide" data-id="' + esc(e.id) + '">Remove event 移除活动</button><div class="small" style="margin-top:4px">Attendance records are kept in the Google Sheet. 出席记录会保留。</div>' : '') + '</form>');
+}
+function assignForm(e) {
+  body('<div class="card small">Loading… 载入中</div>');
+  Promise.all([loadPeople(), api('assignments', { event: e.id })]).then(function (x) {
+    var asg = x[1].assigned;
+    body('<form class="card" data-f="assign" data-id="' + esc(e.id) + '"><h2>' + nm(e) + '</h2><div class="small">Tick people to give them a duty, or to add them to this event. ' + (e.who === 'Assigned' ? 'Only ticked people are expected.' : 'Others who match “' + esc(WHO[e.who]) + '” are expected too.') + ' 勾选人员并填写职务。</div>' +
+      '<label for="a-q">Find 查找</label><input id="a-q" autocomplete="off"><div style="margin-top:10px">' +
+      (PEOPLE.filter(function (p) { return p.active; }).map(function (p) {
+        var on = Object.prototype.hasOwnProperty.call(asg, p.id);
+        return '<div class="as" data-k="' + esc((p.en + ' ' + p.zh).toLowerCase()) + '"><label class="chk"><input type="checkbox" data-p="' + esc(p.id) + '"' + (on ? ' checked' : '') + '><span><b>' + nm(p) + '</b><br><span class="small">' + esc(ROLEN[p.role] + ' · ' + p.org + (p.duty ? ' · ' + p.duty : '')) + '</span></span></label><input type="text" maxlength="60" aria-label="Duty" placeholder="Duty 职务, e.g. Reception 接待" class="' + (on ? '' : 'hidden') + '" value="' + esc(asg[p.id] || '') + '"></div>';
+      }).join('') || '<div class="status info">Add people in the People tab first. 请先加入人员。</div>') +
+      '</div><div class="err" id="s-err" role="alert"></div><div class="row" style="position:sticky;bottom:76px;background:#fff;padding:8px 0"><button type="button" class="ghost" data-a="back">Back</button><button class="ok">Save 保存</button></div></form>');
+  }).catch(fail);
+}
+
+var PF = { q: '', role: '' };
+function drawPeople() {
+  body('<div class="card"><div class="row" style="margin-top:0"><button class="primary" data-a="pnew">+ Add person</button><button class="ghost" data-a="pimport">Paste from Excel</button></div>' +
+    '<div class="row"><input id="p-q" placeholder="Find 查找" aria-label="Find" value="' + esc(PF.q) + '"><select id="p-role" aria-label="Role"><option value="">All 全部</option>' + opts(ROLEN, PF.role) + '</select></div><div class="small" id="p-n" style="margin-top:8px"></div><div id="p-items"></div></div>');
+  drawPeopleRows();
+}
+function drawPeopleRows() {
+  var q = PF.q.toLowerCase(), l = PEOPLE.filter(function (p) { return (!PF.role || p.role === PF.role) && (p.en + ' ' + p.zh).toLowerCase().indexOf(q) >= 0; });
+  $('p-n').textContent = l.length + ' people';
+  $('p-items').innerHTML = l.map(function (p) {
+    return '<button class="m" data-a="pedit" data-id="' + esc(p.id) + '"><div><div class="n">' + nm(p) + (p.active ? '' : ' <span class="tag x">Not active 停用</span>') + '</div><div class="s">' + esc(ROLEN[p.role] + ' · ' + (ORG[p.org] || p.org) + (p.duty ? ' · ' + p.duty : '')) + (p.last4 ? '' : '<br>No NRIC last 4: search by name only 无身份证末4位') + '</div></div><span class="s">Edit</span></button>';
+  }).join('');
+}
+function personForm(p) {
+  p = p || { role: 'Volunteer', org: 'HHK', active: true };
+  body('<form class="card" data-f="person" data-id="' + esc(p.id || '') + '"><h2>' + (p.id ? 'Edit person 编辑人员' : 'Add person 新增人员') + '</h2>' +
+    '<label for="p-r">Role 身份</label><select id="p-r">' + opts(ROLEN, p.role) + '</select><label for="p-org">Association 所属</label><select id="p-org">' + opts(ORG, p.org) + '</select>' +
+    '<label for="p-en">Name (English)</label><input id="p-en" value="' + esc(p.en) + '"><label for="p-zh">Name (Chinese) 中文姓名</label><input id="p-zh" value="' + esc(p.zh) + '">' +
+    '<label for="p-duty">Position or usual duty 职位</label><input id="p-duty" maxlength="60" value="' + esc(p.duty) + '"><label for="p-l4">NRIC last 4 身份证末4位 (needed for scanning, e.g. 567D)</label><input id="p-l4" maxlength="9" autocomplete="off" value="' + esc(p.last4) + '">' +
+    '<label for="p-mob">Mobile 手机 (optional)</label><input id="p-mob" inputmode="tel" autocomplete="off" value="' + esc(p.mobile) + '">' +
+    '<label class="chk" style="margin-top:14px"><input type="checkbox" id="p-act"' + (p.active ? ' checked' : '') + '><span>Active 在任 (untick when the person steps down)</span></label>' +
+    '<div class="err" id="s-err" role="alert"></div><div class="row"><button type="button" class="ghost" data-a="back">Back</button><button class="ok">Save 保存</button></div></form>');
+}
+function importForm() {
+  body('<form class="card" data-f="import"><h2>Paste from Excel 从Excel粘贴</h2><label for="i-r">These people are 身份</label><select id="i-r">' + opts(ROLEN, 'Committee') + '</select><label for="i-org">Association 所属</label><select id="i-org">' + opts(ORG, 'HHK') + '</select>' +
+    '<label for="i-t">Copy these columns in Excel, in this order, without the header row:<br><b>English name | Chinese name | Position | NRIC last 4 | Mobile | Association</b></label><textarea id="i-t"></textarea><div class="small">Leave a column empty if you don\'t have it. Association is HHK, THK or Both; if empty, the choice above is used. If you paste a full NRIC, only the last 4 characters leave this page. 只保留身份证末4位。</div>' +
+    '<div class="err" id="s-err" role="alert"></div><div class="row"><button type="button" class="ghost" data-a="back">Back</button><button class="ok">Add people 加入</button></div></form>');
+}
+
+var REP = null;
+function drawReport() {
+  var y = (TODAY || new Date().toISOString()).slice(0, 4);
+  body('<form class="card" data-f="report"><h2>Attendance count 出席统计</h2><div class="row"><div><label for="r-from">From 由</label><input type="date" id="r-from" value="' + y + '-01-01"></div><div><label for="r-to">To 至</label><input type="date" id="r-to" value="' + y + '-12-31"></div></div>' +
+    '<label for="r-org">Events by 主办</label><select id="r-org"><option value="">HHK and THK 全部</option><option value="HHK">' + ORG.HHK + '</option><option value="THK">' + ORG.THK + '</option></select><div class="err" id="s-err" role="alert"></div><button class="primary">Show 显示</button><div id="r-out"></div></form>');
+}
+
+$('setbody').addEventListener('input', function (e) {
+  if (e.target.id === 'p-q') { PF.q = e.target.value; drawPeopleRows(); }
+  if (e.target.id === 'a-q') { var q = e.target.value.toLowerCase(); Array.prototype.forEach.call(document.querySelectorAll('.as'), function (d) { d.classList.toggle('hidden', d.getAttribute('data-k').indexOf(q) < 0); }); }
+});
+$('setbody').addEventListener('change', function (e) {
+  if (e.target.id === 'p-role') { PF.role = e.target.value; drawPeopleRows(); }
+  if (e.target.hasAttribute('data-p')) e.target.closest('.as').querySelector('input[type=text]').classList.toggle('hidden', !e.target.checked);
+});
+$('setbody').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), ev = EVENTS.filter(function (x) { return x.id === id; })[0];
+  if (a === 'back') setTab(SETTAB);
+  if (a === 'evnew') eventForm();
+  if (a === 'evedit') eventForm(ev);
+  if (a === 'evpeople') assignForm(ev);
+  if (a === 'evopen') { b.disabled = true; api('setOpen', { event: id, open: !ev.open }).then(function () { setTab('events'); }).catch(fail); }
+  if (a === 'evhide' && sure(b, 'Tap again to remove 再按一次确认')) api('archiveEvent', { event: id }).then(function () { if (EV && EV.id === id) { EV = null; head(); } setTab('events'); }).catch(fail);
+  if (a === 'pnew') personForm();
+  if (a === 'pimport') importForm();
+  if (a === 'pedit') personForm(PEOPLE.filter(function (x) { return x.id === id; })[0]);
+  if (a === 'repcsv' && REP) csv('Attendance count ' + $('r-from').value + ' to ' + $('r-to').value, [['Name', 'Role', 'Association', 'Events', 'Days']].concat(REP.items.map(function (p) { return [p.name, p.role, p.org, p.events, p.days]; })));
+});
+$('setbody').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, k = f.getAttribute('data-f'), id = f.getAttribute('data-id'), btn = f.querySelector('button:not([type=button])');
+  $('s-err').textContent = ''; btn.disabled = true;
+  var back = function () { setTab(SETTAB); };
+  if (k === 'event') api('saveEvent', { item: { id: id, org: $('e-org').value, en: $('e-en').value, zh: $('e-zh').value, start: $('e-start').value, end: $('e-end').value, time: $('e-time').value, venue: $('e-venue').value, who: $('e-who').value } }).then(back).catch(fail);
+  if (k === 'person') api('savePerson', { item: { id: id, role: $('p-r').value, org: $('p-org').value, en: $('p-en').value, zh: $('p-zh').value, duty: $('p-duty').value, last4: cut4($('p-l4').value), mobile: $('p-mob').value, active: $('p-act').checked } }).then(back).catch(fail);
+  if (k === 'assign') {
+    var m = {}; Array.prototype.forEach.call(f.querySelectorAll('input[data-p]:checked'), function (c) { m[c.getAttribute('data-p')] = c.closest('.as').querySelector('input[type=text]').value; });
+    api('saveAssignments', { event: id, assigned: m }).then(back).catch(fail);
+  }
+  if (k === 'import') {
+    var rows = $('i-t').value.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) { var c = l.split('\t'); return { en: c[0], zh: c[1], duty: c[2], last4: cut4(c[3]), mobile: c[4], org: String(c[5] || '').trim() }; });
+    if (!rows.length) return fail(new Error('Paste the list first. 请先粘贴名单。'));
+    api('importPeople', { role: $('i-r').value, org: $('i-org').value, rows: rows }).then(function (r) {
+      return loadPeople().then(function () { drawPeople(); $('p-n').insertAdjacentHTML('beforebegin', '<div class="status ' + (r.errors.length ? 'warn' : 'good') + '">' + r.added + ' added 已加入.' + (r.skipped.length ? ' Already in list: ' + esc(r.skipped.join(', ')) + '.' : '') + (r.errors.length ? '<br>' + r.errors.map(esc).join('<br>') : '') + '</div>'); });
+    }).catch(fail);
+  }
+  if (k === 'report') api('report', { from: $('r-from').value, to: $('r-to').value, org: $('r-org').value }).then(function (r) {
+    REP = r; btn.disabled = false;
+    $('r-out').innerHTML = r.items.length ? '<div class="small" style="margin:12px 0 4px">' + r.events + ' event(s), ' + r.items.length + ' people</div><div class="tblwrap"><table><tr><th>Name 姓名</th><th>Role</th><th class="r">Events 次数</th><th class="r">Days 天数</th></tr>' + r.items.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(ROLEN[p.role] || p.role) + '</td><td class="r">' + p.events + '</td><td class="r">' + p.days + '</td></tr>'; }).join('') + '</table></div><button type="button" class="ghost" style="width:100%;margin-top:10px" data-a="repcsv">Download for Excel</button>' : '<div class="status info">No attendance in this period. 此期间没有记录。</div>';
+  }).catch(fail);
+});
+function cut4(v) { v = String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); return NRIC_RE.test(v) ? v.slice(-4) : v; }
+
+/* ---------- Start ---------- */
+$('counter').value = store('evCounter'); COUNTER = $('counter').value;
+TOKEN = store('evTok'); ROLE = store('evRole');
+if (TOKEN) show('pick');
+</script>
+</body>
+</html>

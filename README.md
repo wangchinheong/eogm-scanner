@@ -9,3 +9,7 @@ Counter staff open the page on a phone or tablet, enter the staff PIN, and scan 
 - All data stays in the private Google Sheet behind the Apps Script web app, which requires the staff PIN.
 
 `zxing.min.js` is [@zxing/library](https://github.com/zxing-js/library) 0.21.3 (Apache-2.0), used when the browser has no built-in barcode reader (for example iPhone Safari).
+
+## events/
+
+Check-in page for committee members and volunteers at Singapore Hainan Hwee Kuan (HHK) and Kheng Chiu Tin Hou Kong (THK) events. It uses its own Google Sheet and program, separate from the EOGM. No names or PINs are stored in this repository.
